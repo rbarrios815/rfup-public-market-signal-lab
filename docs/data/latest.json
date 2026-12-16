@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generated_at_utc": "2026-12-15T16:53:53.573270+00:00",
-    "data_through": "2026-12-14",
+    "generated_at_utc": "2026-12-16T10:14:31.779863+00:00",
+    "data_through": "2026-12-15",
     "status": "live",
     "requested_target": "SPY",
     "target": "SP500",
@@ -9,7 +9,7 @@
     "target_is_tradeable": false,
     "using_proxy_target": true,
     "model": "RidgeCV expanding-window walk-forward",
-    "run_id": "20261215T165353Z",
+    "run_id": "20261216T101431Z",
     "sheet_url": "https://docs.google.com/spreadsheets/d/1D2jwkfc5rT-54elnimGGFnrEPcGaDaraJkSbO0gXZmg/edit",
     "revision_bias_flag": true,
     "revision_bias_note": "Revision-risk warning: active macro features use current FRED history for curve_10y_2y, dollar, ust_10y, ust_2y, ust_30y, vix, wti. Configure FRED_API_KEY to use ALFRED/FRED API initial-release observations.",
@@ -110,58 +110,58 @@
     }
   },
   "forecast": {
-    "origin_date": "2026-12-14",
-    "next_date": "2026-12-15",
-    "predicted_return": 0.003932821292289344,
-    "predicted_close": 7012.103191362928,
-    "lower_return": -0.013862197030759377,
-    "upper_return": 0.021727839615338067,
-    "signal": "ENTER",
-    "confidence": 0.26602879312564304,
-    "entry_threshold": 0.0009690663250984423,
-    "exit_threshold": -0.000536062253564014
+    "origin_date": "2026-12-15",
+    "next_date": "2026-12-16",
+    "predicted_return": 0.0027352351322470344,
+    "predicted_close": 6912.341044250964,
+    "lower_return": -0.015069210394253144,
+    "upper_return": 0.020539680658747214,
+    "signal": "HOLD",
+    "confidence": 0.20124446391020512,
+    "entry_threshold": 0.0009738920134511467,
+    "exit_threshold": -0.0005353882328879712
   },
   "metrics": {
-    "mae_return": 0.0077413610296485046,
-    "rmse_return": 0.01084938379534648,
-    "directional_accuracy": 0.5080489375402447,
-    "signal_hit_rate": 0.521505376344086,
-    "strategy_cagr": 0.02310461621086568,
-    "benchmark_cagr": 0.12142562516589983,
+    "mae_return": 0.007747598395915675,
+    "rmse_return": 0.010854905635140246,
+    "directional_accuracy": 0.5077220077220077,
+    "signal_hit_rate": 0.5187165775401069,
+    "strategy_cagr": 0.020880148272587107,
+    "benchmark_cagr": 0.11895760348528817,
     "strategy_max_drawdown": -0.27398098810692695,
     "benchmark_max_drawdown": -0.25425096319028595
   },
   "benchmarks": [
     {
       "name": "zero_return",
-      "mae_return": 0.00750743644942127,
-      "rmse_return": 0.010535386674342508,
+      "mae_return": 0.007511055683371776,
+      "rmse_return": 0.01053726312248698,
       "directional_accuracy": 0.0,
       "strategy_cagr": 0.0,
       "strategy_max_drawdown": 0.0
     },
     {
       "name": "one_day_momentum",
-      "mae_return": 0.010871346945163047,
-      "rmse_return": 0.015081969719294291,
-      "directional_accuracy": 0.49581455247907275,
-      "strategy_cagr": 0.003947036785497016,
+      "mae_return": 0.010865328047863113,
+      "rmse_return": 0.01507716548341121,
+      "directional_accuracy": 0.49613899613899615,
+      "strategy_cagr": 0.003911932028114906,
       "strategy_max_drawdown": -0.23564882665973053
     },
     {
       "name": "one_day_mean_reversion",
-      "mae_return": 0.010891077828934179,
-      "rmse_return": 0.014721462434598003,
-      "directional_accuracy": 0.5041854475209272,
-      "strategy_cagr": 0.061735147424895054,
+      "mae_return": 0.010899993140161343,
+      "rmse_return": 0.014730106447155241,
+      "directional_accuracy": 0.5038610038610039,
+      "strategy_cagr": 0.0594014207796798,
       "strategy_max_drawdown": -0.1733667625478309
     },
     {
       "name": "buy_and_hold",
-      "mae_return": 0.00750743644942127,
-      "rmse_return": 0.010535386674342508,
+      "mae_return": 0.007511055683371776,
+      "rmse_return": 0.01053726312248698,
       "directional_accuracy": 0.0,
-      "strategy_cagr": 0.12142562516589983,
+      "strategy_cagr": 0.11895760348528817,
       "strategy_max_drawdown": -0.25425096319028584
     }
   ],
@@ -169,59 +169,45 @@
     {
       "removed_group": "returns_and_volatility",
       "removed_feature_count": 4,
-      "directional_accuracy": 0.4977462974887315,
-      "directional_accuracy_delta": -0.010302640051513212,
-      "strategy_cagr": 0.05368928062463163,
-      "strategy_cagr_delta": 0.03058466441376595,
-      "rmse_return": 0.010880021605749933,
-      "rmse_delta": 3.06378104034527e-05
+      "directional_accuracy": 0.4974259974259974,
+      "directional_accuracy_delta": -0.010296010296010294,
+      "strategy_cagr": 0.051378385571615226,
+      "strategy_cagr_delta": 0.03049823729902812,
+      "rmse_return": 0.01088434818661486,
+      "rmse_delta": 2.9442551474613554e-05
     },
     {
       "removed_group": "derivatives",
       "removed_feature_count": 5,
-      "directional_accuracy": 0.49581455247907275,
-      "directional_accuracy_delta": -0.01223438506117197,
-      "strategy_cagr": 0.0070913501370291065,
-      "strategy_cagr_delta": -0.016013266073836574,
-      "rmse_return": 0.010694786635017982,
-      "rmse_delta": -0.00015459716032849811
+      "directional_accuracy": 0.4954954954954955,
+      "directional_accuracy_delta": -0.01222651222651222,
+      "strategy_cagr": 0.004944492342960016,
+      "strategy_cagr_delta": -0.01593565592962709,
+      "rmse_return": 0.010698266264237711,
+      "rmse_delta": -0.00015663937090253446
     },
     {
       "removed_group": "trend_range_and_volume",
       "removed_feature_count": 7,
-      "directional_accuracy": 0.4990341274951706,
-      "directional_accuracy_delta": -0.009014810045074095,
-      "strategy_cagr": -0.0014693045811332572,
-      "strategy_cagr_delta": -0.024573920791998938,
-      "rmse_return": 0.010733835983385266,
-      "rmse_delta": -0.00011554781196121411
+      "directional_accuracy": 0.49871299871299873,
+      "directional_accuracy_delta": -0.009009009009008973,
+      "strategy_cagr": -0.0036247550458797795,
+      "strategy_cagr_delta": -0.024504903318466886,
+      "rmse_return": 0.010738228574875712,
+      "rmse_delta": -0.00011667706026453374
     },
     {
       "removed_group": "macro_credit_cross_asset",
       "removed_feature_count": 8,
-      "directional_accuracy": 0.5132002575660013,
-      "directional_accuracy_delta": 0.005151320025756578,
-      "strategy_cagr": 0.04879426362674466,
-      "strategy_cagr_delta": 0.02568964741587898,
-      "rmse_return": 0.010734351478604397,
-      "rmse_delta": -0.00011503231674208324
+      "directional_accuracy": 0.5128700128700129,
+      "directional_accuracy_delta": 0.005148005148005175,
+      "strategy_cagr": 0.04653118079599183,
+      "strategy_cagr_delta": 0.025651032523404727,
+      "rmse_return": 0.010739237042126714,
+      "rmse_delta": -0.0001156685930135317
     }
   ],
   "series": [
-    {
-      "date": "2023-12-08",
-      "actual_close": 4604.37,
-      "predicted_close": 4581.1121,
-      "actual_return": 0.004087074621006437,
-      "predicted_return": -0.000976983967850783,
-      "signal": "HOLD",
-      "velocity": 0.9627552254928092,
-      "acceleration": 1.4408915751053728,
-      "jerk": 1.8496617759447767,
-      "opposite_velocity": -0.9627552254928092,
-      "strategy_equity": 1.1279276532177944,
-      "benchmark_equity": 1.346523563731009
-    },
     {
       "date": "2023-12-11",
       "actual_close": 4622.44,
@@ -10791,68 +10777,82 @@
       "opposite_velocity": -0.20818317442055037,
       "strategy_equity": 1.1511561567682087,
       "benchmark_equity": 2.042603342642822
+    },
+    {
+      "date": "2026-12-15",
+      "actual_close": 6893.46,
+      "predicted_close": 7014.6959,
+      "actual_return": -0.013131726008506206,
+      "predicted_return": 0.004302502200325841,
+      "signal": "ENTER",
+      "velocity": -0.8665491806870013,
+      "acceleration": -1.0747323551075516,
+      "jerk": -3.484645576226704,
+      "opposite_velocity": 0.8665491806870013,
+      "strategy_equity": 1.1359111055138174,
+      "benchmark_equity": 2.0159557823626626
     }
   ],
   "feature_importance": [
     {
       "feature": "return_1d",
-      "coefficient": -0.0031636226574209376,
-      "contribution": 0.0031850321281786153
+      "coefficient": -0.0031588629231977788,
+      "contribution": 0.003579140111986739
     },
     {
       "feature": "ma_distance_50",
-      "coefficient": -0.0012748645688803076,
-      "contribution": 0.0025843516934876878
-    },
-    {
-      "feature": "distance_to_60d_high",
-      "coefficient": -0.0011055398370421255,
-      "contribution": 0.001823479499346058
+      "coefficient": -0.001266393882357818,
+      "contribution": 0.002884539690356731
     },
     {
       "feature": "distance_to_20d_high",
-      "coefficient": 0.0014505786531015417,
-      "contribution": -0.0017177809775182989
+      "coefficient": 0.0014236758472863738,
+      "contribution": -0.002178142798482255
     },
     {
-      "feature": "velocity",
-      "coefficient": 0.0016218049174274492,
-      "contribution": -0.0013982307447822939
+      "feature": "distance_to_60d_high",
+      "coefficient": -0.0010967637915352245,
+      "contribution": 0.0020908609902101746
     },
     {
       "feature": "opposite_velocity",
-      "coefficient": -0.0016218049174274492,
-      "contribution": -0.0013982307447822939
+      "coefficient": -0.00162349804009412,
+      "contribution": -0.0015825215593760513
+    },
+    {
+      "feature": "velocity",
+      "coefficient": 0.0016234980400941165,
+      "contribution": -0.001582521559376048
     },
     {
       "feature": "ust_30y",
-      "coefficient": 0.0008857116367701912,
-      "contribution": 0.0013804494667177909
-    },
-    {
-      "feature": "vix_change_1d",
-      "coefficient": 0.00177752826413801,
-      "contribution": 0.0011571996666478123
+      "coefficient": 0.000869003212636604,
+      "contribution": 0.0013389035876750248
     },
     {
       "feature": "distance_to_60d_low",
-      "coefficient": 0.0008223267458886149,
-      "contribution": -0.0010324091918293339
+      "coefficient": 0.0008182459908020578,
+      "contribution": -0.0011777699211344334
     },
     {
       "feature": "ust_10y",
-      "coefficient": -0.0005632688522921301,
-      "contribution": -0.0008114171275841923
+      "coefficient": -0.0005598354901963894,
+      "contribution": -0.0007972947292656681
     },
     {
       "feature": "ust_2y",
-      "coefficient": -0.0004452130151945651,
-      "contribution": -0.0005504017376445441
+      "coefficient": -0.0004417550439141883,
+      "contribution": -0.0005403604943180344
     },
     {
       "feature": "ma_distance_20",
-      "coefficient": -0.00028255034431671306,
-      "contribution": 0.00042724409459521064
+      "coefficient": -0.0002809066493603615,
+      "contribution": 0.0005224538872583818
+    },
+    {
+      "feature": "return_20d",
+      "coefficient": 0.0001867472715587294,
+      "contribution": -0.0003237097917833376
     }
   ]
 }
