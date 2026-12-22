@@ -1,9 +1,9 @@
 metric,value
-mae_return,0.007750944300716537
-rmse_return,0.010864179814556944
-directional_accuracy,0.509009009009009
-signal_hit_rate,0.5028248587570622
-strategy_cagr,0.013923299245115928
-benchmark_cagr,0.1194794031994415
-strategy_max_drawdown,-0.27380979161740915
+mae_return,0.007784686754416363
+rmse_return,0.010917677019580276
+directional_accuracy,0.5074050225370251
+signal_hit_rate,0.5
+strategy_cagr,0.023982609143956113
+benchmark_cagr,0.12731613190763746
+strategy_max_drawdown,-0.21693492691900218
 benchmark_max_drawdown,-0.25425096319028595
