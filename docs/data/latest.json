@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at_utc": "2026-12-24T03:32:19.207752+00:00",
+    "generated_at_utc": "2026-12-25T03:15:30.028407+00:00",
     "data_through": "2026-12-23",
     "status": "live",
     "requested_target": "SPY",
@@ -9,7 +9,7 @@
     "target_is_tradeable": false,
     "using_proxy_target": true,
     "model": "RidgeCV expanding-window walk-forward",
-    "run_id": "20261224T033219Z",
+    "run_id": "20261225T031530Z",
     "sheet_url": "https://docs.google.com/spreadsheets/d/1D2jwkfc5rT-54elnimGGFnrEPcGaDaraJkSbO0gXZmg/edit",
     "revision_bias_flag": true,
     "revision_bias_note": "Revision-risk warning: active macro features use current FRED history for curve_10y_2y, dollar, ust_10y, ust_2y, ust_30y, vix, wti. Configure FRED_API_KEY to use ALFRED/FRED API initial-release observations.",
@@ -112,12 +112,12 @@
   "forecast": {
     "origin_date": "2026-12-23",
     "next_date": "2026-12-24",
-    "predicted_return": 0.0020892346908925343,
-    "predicted_close": 7393.871407115159,
-    "lower_return": -0.015801969740210677,
-    "upper_return": 0.019980439121995743,
+    "predicted_return": 0.0007080119327455692,
+    "predicted_close": 7383.665873337085,
+    "lower_return": -0.01718319249835764,
+    "upper_return": 0.01859921636384878,
     "signal": "HOLD",
-    "confidence": 0.1607288361790925,
+    "confidence": 0.06094470946218562,
     "entry_threshold": 0.0009846615937421344,
     "exit_threshold": -0.0005109990813928413
   },
@@ -10805,6 +10805,11 @@
       "contribution": 0.001564729688030112
     },
     {
+      "feature": "vix_change_1d",
+      "coefficient": 0.0017868777616186562,
+      "contribution": -0.0014334565387605276
+    },
+    {
       "feature": "ust_10y",
       "coefficient": -0.0005700801356172142,
       "contribution": -0.0008771294327361382
@@ -10848,11 +10853,6 @@
       "feature": "distance_to_60d_low",
       "coefficient": 0.0008213341426842654,
       "contribution": -0.00018817939703765903
-    },
-    {
-      "feature": "ma_distance_20",
-      "coefficient": -0.0002856790360807474,
-      "contribution": -0.00017726194594399296
     }
   ]
 }
