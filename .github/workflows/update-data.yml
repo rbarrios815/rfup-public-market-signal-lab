@@ -2,72 +2,65 @@ name: Refresh public market model
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "config.json"
-      - "requirements.txt"
-      - "docs/app.js"
-      - "docs/index.html"
-      - ".github/workflows/update-data.yml"
   push:
     branches: [main]
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "config.json"
-      - "requirements.txt"
-      - ".github/workflows/update-data.yml"
+    paths: ["src/**", "config.json", "requirements.txt", ".github/workflows/update-data.yml"]
   schedule:
-    - cron: "30 23 * * 1-5"
+    - cron: '30 23 * * 1-5'
+    - cron: '20 9 * * 1-5'
 
 permissions:
   contents: write
 
 concurrency:
-  group: refresh-market-model-${{ github.ref }}
+  group: rfup-main-writes
   cancel-in-progress: false
 
 jobs:
-  test:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: pytest -q
-
   update:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: pytest -q
-      - name: Build walk-forward model
+      - run: python -m pytest -q
+      - name: Generate SPY forecast and settle earlier locks
         env:
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
-        run: python src/run_resilient.py
-      - name: Commit refreshed outputs
+        run: |
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          python src/run_resilient.py --publish
+      - name: Verify append-only changes and publish before the deadline
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data
-          if git diff --cached --quiet; then
-            echo "No data changes"
-          else
-            git commit -m "data: refresh public market model"
-            git push
-          fi
+          git diff --cached --quiet --diff-filter=a -- docs/data/forward || exit 1
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: publish SPY forecast history and new settlements"
+          PYTHONPATH=src python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          import pandas as pd
+          from ledger import check_deadlines
+          paths = subprocess.check_output(["git","diff","--name-only","HEAD^","HEAD","--","docs/data/forward"], text=True)
+          check_deadlines(Path("docs/data/forward"), paths.splitlines(), pd.Timestamp.now(tz="UTC"))
+          PY
+          git push origin HEAD:main
+      - name: Sync optional workbook after successful commit
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
+        run: |
+          PYTHONPATH=src python -c 'from build_model import Config,sync_google_sheet; print(sync_google_sheet(Config.load()))'

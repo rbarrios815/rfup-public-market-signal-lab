@@ -1,0 +1,35 @@
+name: RFUP research checks
+on:
+  pull_request:
+  push:
+    branches: ["work/rfup-forward-research-v1"]
+    paths: ["src/**", "tests/**", "docs/app.js", "docs/index.html", ".github/workflows/rfup-tests.yml"]
+
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: node --check docs/app.js
+      - name: Protect registered rules and prospective records
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --exit-code "$BASE" HEAD -- docs/data/forward
+          git diff --exit-code --diff-filter=DMRT "$BASE" HEAD -- research/protocol-v1.md sentiment-log/observations
