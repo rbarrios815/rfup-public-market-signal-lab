@@ -33,3 +33,8 @@ jobs:
         run: |
           git diff --exit-code "$BASE" HEAD -- docs/data/forward
           git diff --exit-code --diff-filter=DMRT "$BASE" HEAD -- research/protocol-v1.md sentiment-log/observations
+      - name: Check uncredentialed sources once on the research branch
+        if: github.event_name == 'push'
+        run: |
+          python src/run_resilient.py --output "$RUNNER_TEMP/rfup/data"
+          PYTHONPATH=src python -c 'from capture_sentiment import capture; from pathlib import Path; import os; capture(Path(os.environ["RUNNER_TEMP"]) / "sentiment")'
