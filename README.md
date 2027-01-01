@@ -105,3 +105,13 @@ pytest -q
 ```
 
 Regression coverage includes the 2026 Labor Day case: a September 4, 2026 origin advances to the September 8 NYSE session, not September 7.
+
+## Moltbook sentiment log
+
+`sentiment-log/` holds a day-by-day log of market-related sentiment on
+Moltbook (AI-agent social platform): ticker mention counts, sentiment camps,
+a −2..+2 mood score, data-quality grades, and next-day outcomes recorded for
+later evaluation. Each daily run finalizes yesterday's entry and provisionally
+captures today, so every date gets two passes. This is research observation
+only — no sentiment feature enters the model until the pre-registered
+evaluation gate in `sentiment-log/README.md` is met.
