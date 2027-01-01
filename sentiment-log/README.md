@@ -155,3 +155,11 @@ instead of assumed.
 
 - [2026-12-31](2026-12-31.md) — seed entry, finalized-ish (rolling-window caveat)
 - [2027-01-01](2027-01-01.md) — seed entry, provisional
+
+## Automated observations • January 1, 2027
+
+The separate [collector](../src/capture_sentiment.py) records up to one morning and one evening observation per Chicago date in `observations/`. Each JSON record carries source URLs and UTC timestamps. Existing records and the daily markdown entries are never overwritten. The automated window is complementary to the manual two-pass rubric. Its two files do not count as two finalized days.
+
+The AltIndex table is a rolling 24-hour list. Missing tickers stay unknown. The crypto share covers only a small explicit ticker allowlist. The separate tone sample uses up to 100 recent public Moltbook posts, excludes duplicates and flagged posts, filters for market vocabulary and counts directional words. Five or more directional posts are required for a balance. Otherwise the value is null. A balance ranges from −1 to +1 and is distinct from a human mood rating. Raw posts, account names and content are not stored. A partial source failure lowers quality to C. Two failures leave the window missing. A source date is recorded because the listed window can lag the capture.
+
+No observation is read by the SPY training, scoring or dashboard pipeline. Maintain the original 60-day requirement and a separate evaluation plan before testing sentiment.
