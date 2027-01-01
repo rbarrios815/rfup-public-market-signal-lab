@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from experiment import FEATURES, evaluate, wealth
-from feeds import MACRO, calendar, fetch_price, macro_challengers
+from feeds import calendar, fetch_price, macro_challengers
 from ledger import PROTOCOL, advance
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ class Config:
     exchange_calendar: str
 
     @classmethod
-    def load(cls) -> "Config":
+    def load(cls) -> Config:
         raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
         return cls(
             target_symbol=str(raw.get("target_symbol", "SPY")),
@@ -53,9 +53,6 @@ class Config:
 
 def engineer_features(raw: pd.DataFrame) -> pd.DataFrame:
     data = raw.copy()
-    for source in MACRO:
-        if source not in data:
-            data[source] = np.nan
     log_close = np.log(data["close"])
     data["return_1d"] = log_close.diff()
     data["return_5d"] = log_close.diff(5)
@@ -77,11 +74,6 @@ def engineer_features(raw: pd.DataFrame) -> pd.DataFrame:
 
     volume_std = data["volume"].rolling(20).std().replace(0, np.nan)
     data["volume_z_20"] = (data["volume"] - data["volume"].rolling(20).mean()) / volume_std
-    data["vix_change_1d"] = data["vix"].diff()
-    data["ig_oas_change_5d"] = data["ig_oas"].diff(5)
-    data["hy_oas_change_5d"] = data["hy_oas"].diff(5)
-    data["wti_change_5d"] = np.log(data["wti"]).diff(5)
-    data["dollar_change_5d"] = np.log(data["dollar"]).diff(5)
     data["target_next_return"] = log_close.shift(-1) - log_close
     return data.replace([np.inf, -np.inf], np.nan)
 
@@ -200,7 +192,7 @@ def sync_google_sheet(config: Config) -> str:
                 value_input_option="USER_ENTERED",
             )
         return "success"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - redact optional Sheets SDK failures
         return f"error: {type(exc).__name__}"
 
 
@@ -250,6 +242,9 @@ def build(bars, source, config, output, *, publish=False, macro=None, macro_stat
         "historical_sessions": len(history),
     }
     benchmarks = calculate_benchmarks(history, config)
+    for entry in benchmarks:
+        if entry["name"] == "zero_return":
+            entry["directional_accuracy"] = None  # Zero is a magnitude baseline only.
     series = history.copy()
     series.insert(0, "date", history.index.strftime("%Y-%m-%d"))
     payload = {

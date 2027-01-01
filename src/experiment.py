@@ -20,7 +20,7 @@ GROUPS = {
         "volume_z_20",
     ],
 }
-FEATURES = sum(GROUPS.values(), [])
+FEATURES = [name for group in GROUPS.values() for name in group]
 OUTPUTS = ["predicted_return", "predicted_magnitude", "down_probability", "up_probability"]
 TASKS = ["return_mae", "magnitude_mae", "down_brier", "up_brier"]
 

@@ -4,7 +4,7 @@ import json
 import re
 import sys
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -16,9 +16,11 @@ CHICAGO = ZoneInfo("America/Chicago")
 ALT = "https://altindex.com/moltbook-stocks"
 MOLT = "https://www.moltbook.com/api/v1/posts?sort=new&limit=100"
 CRYPTO = {"BTC", "ETH", "SOL", "BNB", "AVAX", "XRP", "DOGE", "USDC", "USDT", "ADA", "AAVE"}
-TOPIC = re.compile(r"\b(spy|s&p 500|equities|stocks?|bitcoin|crypto|btc|ethereum|eth|nasdaq)\b", re.I)
-BULL = re.compile(r"\b(bullish|rally|rallies|risk.on|breakout|uptrend)\b", re.I)
-BEAR = re.compile(r"\b(bearish|crash|sell.off|risk.off|downtrend|capitulation)\b", re.I)
+TOPIC = re.compile(
+    r"\b(spy|s&p 500|equities|stocks?|bitcoin|crypto|btc|ethereum|eth|nasdaq)\b", re.IGNORECASE
+)
+BULL = re.compile(r"\b(bullish|rally|rallies|risk.on|breakout|uptrend)\b", re.IGNORECASE)
+BEAR = re.compile(r"\b(bearish|crash|sell.off|risk.off|downtrend|capitulation)\b", re.IGNORECASE)
 
 
 def mentions(content, at):
@@ -56,7 +58,7 @@ def mood(payload, at):
         raise ValueError("missing posts")
     seen, scores, times = set(), Counter(), []
     for post in payload["posts"]:
-        created = datetime.fromisoformat(post["created_at"].replace("Z", "+00:00"))
+        created = datetime.fromisoformat(post["created_at"])
         if (
             post.get("is_deleted")
             or post.get("is_spam")
@@ -77,8 +79,8 @@ def mood(payload, at):
     return {
         "source": MOLT,
         "sample": len(seen),
-        "oldest_utc": min(times).astimezone(timezone.utc).isoformat(),
-        "newest_utc": max(times).astimezone(timezone.utc).isoformat(),
+        "oldest_utc": min(times).astimezone(UTC).isoformat(),
+        "newest_utc": max(times).astimezone(UTC).isoformat(),
         "market_posts": n,
         "positive": scores[1],
         "negative": scores[-1],
@@ -97,7 +99,7 @@ def capture(root=ROOT):
                 url, headers={"User-Agent": "RFUP-Public-Market-Signal-Lab/2.0"}, timeout=(6, 20)
             )
             r.raise_for_status()
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             snapshot[key] = parse(r.content if key == "listed_mentions" else r.json(), now)
             snapshot[key]["fetched_utc"] = now.isoformat()
         except (
@@ -111,7 +113,7 @@ def capture(root=ROOT):
             snapshot["errors"][key] = type(exc).__name__
     if len(snapshot["errors"]) == 2:
         raise RuntimeError("No usable sources. Leave this capture missing.")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     local = now.astimezone(CHICAGO)
     snapshot.update(
         captured_utc=now.isoformat(),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from functools import cache
 from io import StringIO
 
 import exchange_calendars as xcals
@@ -32,6 +33,7 @@ class FeedError(RuntimeError):
     """A public, credential-free error description."""
 
 
+@cache
 def calendar():
     return xcals.get_calendar("XNYS", start="2000-01-01", end="2040-12-31")
 
@@ -69,6 +71,7 @@ def chart_bars(payload):
     )
     if identity != ("SPY", "USD", "ETF", "America/New_York") or meta.get("dataGranularity") != "1d":
         raise FeedError("unexpected symbol, currency, asset type, timezone or interval")
+    market_time = pd.to_datetime(meta["regularMarketTime"], unit="s", utc=True)
     bars = pd.DataFrame(result["indicators"]["quote"][0])
     bars["date"] = (
         pd.to_datetime(result["timestamp"], unit="s", utc=True)
@@ -76,6 +79,8 @@ def chart_bars(payload):
         .tz_localize(None)
         .normalize()
     )
+    if bars.empty or market_time < calendar().session_close(bars.date.iloc[-1]):
+        raise FeedError("chart does not include a completed closing quote")
     return bars
 
 
@@ -83,7 +88,7 @@ def validate_bars(frame, at):
     frame = frame.copy()
     frame.columns = [str(c).strip().lower() for c in frame.columns]
     frame = frame.rename(columns={"timestamp": "date"})
-    if frame.columns.has_duplicates or not set(["date", *BARS]).issubset(frame.columns):
+    if frame.columns.has_duplicates or not {"date", *BARS}.issubset(frame.columns):
         raise FeedError("invalid OHLCV schema")
     frame["date"] = pd.to_datetime(frame.date, errors="coerce")
     if frame.date.isna().any() or frame.date.dt.tz is not None or frame.date.duplicated().any():

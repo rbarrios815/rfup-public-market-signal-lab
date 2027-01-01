@@ -13,7 +13,7 @@
     <div>
       <p class="eyebrow">RFUP · PUBLIC-DATA RESEARCH</p>
       <h1>Market Signal Lab</h1>
-      <p class="subtitle">Next-session market forecast, walk-forward validation, simple baselines, feature-ablation diagnostics, and momentum derivatives.</p>
+      <p class="subtitle">Next-session SPY research · Forecast history, daily risk and independent feature tests.</p>
       <p id="instrumentSummary" class="muted">Loading instrument identity…</p>
     </div>
     <div class="header-actions">
@@ -25,16 +25,64 @@
   <main>
     <section id="warning" class="warning hidden"></section>
 
-    <section class="kpi-grid" aria-label="Key model indicators">
-      <article class="card kpi"><span>Next-session forecast</span><strong id="forecastReturn">—</strong><small id="forecastDate">—</small></article>
-      <article class="card kpi"><span>Signal</span><strong id="signal">—</strong><small id="confidence">—</small></article>
-      <article class="card kpi"><span>Directional accuracy</span><strong id="directionalAccuracy">—</strong><small>Walk-forward only</small></article>
-      <article class="card kpi"><span>Strategy vs buy-and-hold</span><strong id="strategyVsBenchmark">—</strong><small id="drawdown">—</small></article>
+    <section class="kpi-grid" aria-label="Forecast">
+      <article class="card kpi"><span>Forecast return</span><strong id="forecastReturn">—</strong><small id="forecastDate">—</small></article>
+      <article class="card kpi"><span>Expected move size</span><strong id="magnitude">—</strong><small>Absolute daily log return</small></article>
+      <article class="card kpi"><span>Risk of a drop ≥ 1%</span><strong id="downRisk">—</strong><small id="baseRisk">Estimated probability</small></article>
+      <article class="card kpi"><span>Probability of a gain</span><strong id="upRisk">—</strong><small id="baseUp">Estimated probability</small></article>
+    </section>
+
+    <section class="card table-card" id="forwardPanel">
+      <div class="section-heading">
+        <div><p class="eyebrow">FORWARD TEST · SPY</p><h2 id="forwardTitle">Awaiting the first locked prediction</h2></div>
+        <a class="button secondary" id="lockLink" hidden>Original record ↗</a>
+      </div>
+      <progress id="progress" max="252" value="0" aria-label="Elapsed sessions"></progress>
+      <p class="muted" id="forwardNote"></p>
+      <p id="forwardResult"></p>
+      <div class="table-wrap" id="settledWrap" hidden>
+        <table><thead><tr><th>Target</th><th>Locked in Chicago</th><th>Forecast</th><th>Actual</th></tr></thead>
+        <tbody id="settledBody"></tbody></table>
+      </div>
+    </section>
+    <section class="two-column" id="researchPanel">
+      <article class="card table-card">
+        <div class="section-heading"><div><p class="eyebrow">HISTORICAL TEST</p><h2>How well did the forecasts work?</h2></div>
+        <span class="muted" id="period"></span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Measure</th><th>RFUP</th><th>Baseline</th><th>Improvement</th></tr></thead>
+          <tbody id="scoreBody"></tbody></table>
+        </div>
+        <p class="muted" id="scoreNote"></p>
+      </article>
+      <article class="card table-card">
+        <div class="section-heading"><div><p class="eyebrow">SIMULATION · NET OF COSTS</p><h2>Returns and downside</h2></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Strategy</th><th>Annualized</th><th>Worst decline</th></tr></thead>
+          <tbody id="economicBody"></tbody>
+        </table></div>
+        <p class="muted">RFUP trades at the next open and exits at the close. Costs are 0.02% per side. Dividends and cash interest are excluded.</p>
+      </article>
+    </section>
+    <section class="card table-card" id="featurePanel">
+      <div class="section-heading"><div><p class="eyebrow">RETRAINED COMPARISONS</p><h2>Which inputs helped?</h2></div>
+        <select id="task" aria-label="Choose forecast task">
+          <option value="magnitude_mae">Move size</option>
+          <option value="return_mae">Return</option>
+          <option value="down_brier">Risk of a drop ≥ 1%</option>
+          <option value="up_brier">Probability of a gain</option>
+        </select>
+      </div>
+      <p id="effectNote" class="muted"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Input or group</th><th>Test</th><th>Benefit</th><th>95% interval</th><th>Evidence</th></tr></thead>
+        <tbody id="effectBody"></tbody>
+      </table></div>
     </section>
 
     <section class="card chart-card">
       <div class="section-heading">
-        <div><p class="eyebrow">HISTORICAL VALIDATION</p><h2>Actual vs predicted close with entry and exit markers</h2></div>
+        <div><p class="eyebrow">HISTORICAL VALIDATION</p><h2>Actual and predicted closing prices</h2></div>
         <div id="dataThrough" class="muted">—</div>
       </div>
       <div class="chart-wrap tall"><canvas id="priceChart"></canvas></div>
@@ -53,42 +101,22 @@
 
     <section class="two-column">
       <article class="card chart-card">
-        <div class="section-heading"><div><p class="eyebrow">LATEST MODEL</p><h2>Largest standardized feature contributions</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">LATEST MODEL</p><h2>Latest fit contributions to the return estimate</h2></div></div>
         <div class="chart-wrap"><canvas id="featureChart"></canvas></div>
       </article>
       <article class="card methods">
         <p class="eyebrow">MODEL GOVERNANCE</p>
-        <h2>What the chart does—and does not claim</h2>
+        <h2>How to read the results</h2>
         <dl>
           <div><dt>Effective target</dt><dd id="targetMethod">Loading…</dd></div>
-          <div><dt>Validation</dt><dd>Expanding-window predictions; each forecast uses only earlier training rows.</dd></div>
-          <div><dt>Trading calendar</dt><dd>Next forecast date is generated from the NYSE (XNYS) session calendar, not generic weekdays.</dd></div>
+          <div><dt>Validation</dt><dd>Each historical forecast uses the prior 756 labeled sessions. Forward scores use only forecasts recorded before the target session.</dd></div>
+          <div><dt>Trading calendar</dt><dd>The exchange calendar accounts for holidays, time changes and early closes.</dd></div>
           <div><dt>Features</dt><dd id="featureCount">Loading…</dd></div>
-          <div><dt>Macro revisions</dt><dd>ALFRED/FRED initial-release observations are used when a FRED API key is configured; otherwise revision risk is shown explicitly.</dd></div>
+          <div><dt>Macro revisions</dt><dd>The registered model uses SPY prices and volume. Only lagged initial macro releases can enter separate comparisons. Sentiment stays independent.</dd></div>
         </dl>
       </article>
     </section>
 
-    <section class="two-column">
-      <article class="card table-card">
-        <div class="section-heading"><div><p class="eyebrow">BASELINE CHALLENGE</p><h2>Does the model beat simple alternatives?</h2></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Baseline</th><th>Direction</th><th>RMSE</th><th>Strategy CAGR</th><th>Max drawdown</th></tr></thead>
-            <tbody id="benchmarkBody"></tbody>
-          </table>
-        </div>
-      </article>
-      <article class="card table-card">
-        <div class="section-heading"><div><p class="eyebrow">FEATURE ABLATION</p><h2>What happens when a feature family is removed?</h2></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Removed group</th><th>#</th><th>Δ direction</th><th>Δ CAGR</th><th>Δ RMSE</th></tr></thead>
-            <tbody id="ablationBody"></tbody>
-          </table>
-        </div>
-      </article>
-    </section>
   </main>
 
   <footer>

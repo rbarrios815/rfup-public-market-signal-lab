@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -244,7 +244,7 @@ def test_first_window_is_fixed_and_low_coverage_cannot_pass(tmp_path):
 
 
 def test_sentiment_missing_is_not_neutral_or_zero():
-    date = datetime(2027, 1, 1, 9, tzinfo=timezone.utc)
+    date = datetime(2027, 1, 1, 9, tzinfo=UTC)
     doc = b"Last refreshed Jan 1, 2027<table><tr><td></td><td><span>BTC</span></td><td>7<br/>1%</td></tr></table>"
     assert sentiment.mentions(doc, date)["spy_mentions"] is None
     row = {"id": "a", "created_at": "2027-01-01T08:00Z", "title": "bullish bitcoin"}
@@ -259,3 +259,53 @@ def test_observations_cannot_change_the_feature_list():
     for name in ("build_model.py", "experiment.py", "feeds.py", "ledger.py"):
         src = (Path(__file__).parents[1] / "src" / name).read_text()
         assert "sentiment-log" not in src and "import capture_sentiment" not in src
+
+
+def test_completed_window_scores_only_first_252_and_treats_no_events_as_inconclusive(tmp_path):
+    frame = table(254)
+    cal = feeds.calendar()
+    for day in frame.index[:253]:
+        target = cal.next_session(day)
+        row = {
+            **forecast(day),
+            "protocol": ledger.PROTOCOL,
+            "target": "SPY",
+            "source": "fixture",
+            "locked_at_utc": (cal.session_close(day) + pd.Timedelta(hours=1)).isoformat(),
+        }
+        ledger.save_once(tmp_path / f"{target.date()}.forecast.json", row)
+    _, _, result = lock(tmp_path, 254)
+    assert result["status"] == "complete" and result["settled"] == 252
+    assert result["total_settled"] == 253 and result["passed"]["downturn"] is None
+    assert result["passed"]["return_direction"] is False
+
+
+def test_fred_experiment_never_uses_current_vintages(monkeypatch, bars):
+    monkeypatch.setenv("FRED_API_KEY", "fixture")
+    monkeypatch.setattr(feeds, "MACRO", {"vix": "VIXCLS"})
+
+    def request(url, params):
+        assert params["output_type"] == 4 and params["realtime_start"] == "1776-07-04"
+        return {
+            "observations": [
+                {"date": str(day.date()), "realtime_start": str(day.date()), "value": str(n)}
+                for n, day in enumerate(bars.index)
+            ]
+        }
+
+    monkeypatch.setattr(feeds, "request", request)
+    challenger, status = feeds.macro_challengers(bars.index)
+    assert challenger.vix.iloc[-1] == len(bars) - 2
+    assert "initial releases" in status["vix"]
+    assert "vix" not in exp.FEATURES
+
+
+def test_preview_cannot_publish_from_pr(monkeypatch):
+    import sys
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", "refs/pull/4/merge")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+    monkeypatch.setattr(sys, "argv", ["build_model.py", "--publish"])
+    with pytest.raises(ValueError, match="restricted"):
+        model.run()

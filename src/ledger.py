@@ -156,8 +156,8 @@ def advance(root: Path, bars, provider, forecast, now, *, publish, run_id="local
     if len(rows):
         test["scores"] = scores = predictive_scores(rows)
         if len(rows) >= 2:
-            # Buy and hold spans all sessions, including any missed forecasts.
-            returns, _, comparators = economics(rows)
+            # Omit continuous benchmarks across gaps instead of inventing returns.
+            _, _, comparators = economics(rows)
             if test["missed"] or incomplete:
                 comparators = comparators[:2]
             test["comparisons"] = comparators
@@ -192,5 +192,7 @@ def check_deadlines(root, paths, now):
     for path in paths:
         if path.endswith(".forecast.json"):
             day = pd.Timestamp(Path(path).name.split(".")[0])
-            if now >= calendar().session_open(day) or now < pd.Timestamp(locks[day]["locked_at_utc"]):
+            if now >= calendar().session_open(day) - pd.Timedelta("2min") or now < pd.Timestamp(
+                locks[day]["locked_at_utc"]
+            ):
                 raise ValueError("refusing to publish a late forecast")
