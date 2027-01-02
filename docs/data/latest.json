@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at_utc": "2027-01-01T03:53:17.941067+00:00",
+    "generated_at_utc": "2027-01-02T03:34:10.142181+00:00",
     "data_through": "2026-12-30",
     "status": "live",
     "requested_target": "SPY",
@@ -9,7 +9,7 @@
     "target_is_tradeable": false,
     "using_proxy_target": true,
     "model": "RidgeCV expanding-window walk-forward",
-    "run_id": "20270101T035317Z",
+    "run_id": "20270102T033410Z",
     "sheet_url": "https://docs.google.com/spreadsheets/d/1D2jwkfc5rT-54elnimGGFnrEPcGaDaraJkSbO0gXZmg/edit",
     "revision_bias_flag": true,
     "revision_bias_note": "Revision-risk warning: active macro features use current FRED history for curve_10y_2y, dollar, ust_10y, ust_2y, ust_30y, vix, wti. Configure FRED_API_KEY to use ALFRED/FRED API initial-release observations.",
