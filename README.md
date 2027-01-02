@@ -1,117 +1,53 @@
 # RFUP Public Market Signal Lab
 
-A public-data, walk-forward research dashboard for forecasting the next U.S. equity-market trading session. The requested target is **SPY**. When a tradeable SPY feed is unavailable, the system may fall back to the public **FRED S&P 500 Index** series, but the run changes its effective target identity and visibly labels that series as a non-tradeable proxy rather than presenting index levels as SPY prices.
+RFUP asks whether SPY's next daily return, move size and downside risk can be forecast from earlier prices and volume. Historical simulations and forecasts recorded before a session have separate scores.
 
-> Research software only. It is not investment advice, a trading recommendation, or a promise of predictive accuracy.
+[Evaluation plan](research/protocol-v1.md) · [First historical results](research/results-2027-01-01.md) · [Dashboard](https://rbarrios815.github.io/rfup-public-market-signal-lab/) · [Independent observations](sentiment-log/README.md)
 
-## What this replaces
+Research only. No order routing, brokerage access or trading. A forecast is a model output, with no promise of future performance.
 
-The original concept mixed useful hypotheses with unavailable, licensed, or leakage-prone inputs. This implementation deliberately replaces:
+## Read the dashboard
 
-- Bloomberg BGN prices with configurable public/free price feeds and explicit source/instrument metadata.
-- Comprehensive issuer-level ratings data with public aggregate credit-spread proxies and optional later adapters.
-- Arbitrary hand-assigned weights with regularized regression trained only on prior observations.
-- Random train/test splits with expanding-window walk-forward predictions.
-- Generic weekday arithmetic with the **XNYS/NYSE exchange calendar**, including market holidays.
-- Revised macro history presented as contemporaneous data with either ALFRED/FRED initial-release observations or an explicit revision-risk warning.
-- Fibonacci levels as assumed predictors with testable rolling support/resistance distances.
-- “Laws of physics” claims with clearly defined normalized return derivatives.
+* **Locked** means an original dated record exists for the target session. Open the timestamp to see the provider, origin price, baselines, predictions and code revision. The dashboard switches to **Awaiting refresh** when that session opens. **No forecast** means the capture window was missed. Historical proxy results are labeled as an archive.
+* **Preview only** is a local or branch test. It cannot enter the live score.
+* **Forward test** covers the first 252 sessions starting with the first default-branch v1 lock. It requires at least 240 settlements. An unresolved outcome blocks the final assessment. After that period the original test stays fixed. The recent-settlements table keeps updating.
+* **Historical test** retrains daily using 756 prior labeled observations per forecast and displays 504 target dates. Historical rows may be recomputed. The simulated intraday rule uses the next open through the close with two basis points per side. The strategy excludes overnight returns and therefore differs from the close-to-close prediction task. The two continuous comparisons start at the first open. All returns exclude dividends, taxes and cash yield.
+* **Which inputs helped?** Select a task to see input and family removal tests on the same dates. Positive benefit means lower error with the input. The intervals are exploratory. Many comparisons are made and correlated variables can obscure one another.
 
-## Live architecture
+## Data and credentials
 
-1. `src/build_model.py` downloads public daily data, engineers features, selects the largest sufficiently complete feature set, performs an expanding-window backtest, calculates simple benchmarks and grouped feature ablations, and writes JSON/CSV files to `docs/data/`.
-2. `src/run_resilient.py` preserves scheduled runs when the tradeable target feed fails. A FRED S&P 500 fallback is explicitly marked as a proxy and non-tradeable.
-3. `.github/workflows/update-data.yml` runs tests, refreshes the model after U.S. market hours on weekdays, and commits refreshed outputs. Pull requests run the regression tests without writing model output.
-4. `.github/workflows/pages.yml` deploys the static dashboard in `docs/` to GitHub Pages after refreshed output is committed.
-5. When `GOOGLE_SERVICE_ACCOUNT_JSON` is configured, the run can also sync the Google Sheet tabs `Data`, `Predictions`, `Backtest`, `Signals`, and `Model Runs`.
+The requested instrument is SPY in USD. The pipeline validates OHLCV, instrument metadata where provided, the last completed XNYS session, and consecutive exchange dates. It rejects incomplete, stale or duplicate data. It never substitutes an index for ETF history. A failed run preserves the prior committed file with its original date.
 
-## Data integrity and point-in-time handling
+The default path requires no credentials. In auto mode, an existing `ALPHA_VANTAGE_API_KEY` enables a first attempt at [Alpha Vantage daily CSV](https://www.alphavantage.co/documentation/#daily). Full history requires an entitled key. The CSV timestamp is normalized to date. If that feed fails or the secret is absent, RFUP requests [Yahoo Finance SPY](https://finance.yahoo.com/quote/SPY/history/) daily chart quotes. This public endpoint has no availability guarantee. It can rate-limit requests. Check the provider's terms for the intended use and redistribution before publishing. Use the raw close field, never the dividend-adjusted close. The former unauthenticated Stooq download returned HTML during testing.
 
-- **Requested target:** `SPY`.
-- **Primary tradeable feeds:** Alpha Vantage when `ALPHA_VANTAGE_API_KEY` is configured, otherwise the configured Stooq series.
-- **Resilient price fallback:** FRED `SP500`. If used, `latest.json` and the dashboard show `target=SP500`, `target_is_tradeable=false`, and `using_proxy_target=true`.
-- **Next-session calendar:** XNYS/NYSE through `exchange_calendars`; holidays are skipped.
-- **Macro data:** VIX, Treasury yields, yield-curve slope, investment-grade/high-yield spreads, WTI oil, and the broad U.S. dollar index.
-- **ALFRED mode:** when `FRED_API_KEY` is configured, the model requests FRED API `output_type=4` initial-release observations. If that mode is unavailable, the system falls back to current FRED history and sets a revision-risk warning for active macro features.
-- **Missing feeds:** unavailable features are excluded only when necessary to preserve the minimum complete training sample; the active feature list is published in model metadata.
+Only the 15 registered price and volume inputs enter the v1 forecasts. FRED data is optional and isolated from v1.
 
-## Validation diagnostics
+1. Sign in to [FRED and request an API key](https://fred.stlouisfed.org/docs/api/api_key.html).
+2. Open [RFUP repository secrets](https://github.com/rbarrios815/rfup-public-market-signal-lab/settings/secrets/actions). Go to Settings → Secrets and variables → Actions → New repository secret.
+3. Name it `FRED_API_KEY` and enter the value only in GitHub's secret field. Save it as a secret, never a variable, file, chat message or issue.
+4. At the next authorized main refresh, check `metadata.source_status.macro_challengers` in `docs/data/latest.json`. The API [initial release query](https://fred.stlouisfed.org/docs/api/fred/series_observations.html) uses output type 4. The join requires a release date strictly before the origin day. Values expire after ten calendar days. Incomplete series are excluded. Current revised series are never used to fill gaps. A missing key disables these additional tests.
 
-Every production run now publishes:
+If previously configured, `GOOGLE_SERVICE_ACCOUNT_JSON` and `GOOGLE_SHEET_ID` retain the optional [workbook](https://docs.google.com/spreadsheets/d/1D2jwkfc5rT-54elnimGGFnrEPcGaDaraJkSbO0gXZmg/edit) sync after the main data push. It replaces the five existing Data, Predictions, Backtest, Signals and Model Runs tabs with the latest historical outputs. Column layouts have changed. The committed forward records remain authoritative. Preview and pull-request runs never sync.
 
-- RidgeCV expanding-window walk-forward forecast metrics.
-- Buy-and-hold comparison with transaction-cost-aware strategy results.
-- Simple challenge baselines: zero-return, one-day momentum, one-day mean reversion, and buy-and-hold.
-- Grouped feature ablation for returns/volatility, derivatives, trend/range/volume, and macro/credit/cross-asset inputs.
-- Current standardized feature contributions.
+## Local checks
 
-The diagnostic tables are visible on the public dashboard and are also written to `docs/data/benchmarks.csv` and `docs/data/ablation.csv`.
-
-## Linked Google Sheet
-
-The project control workbook is:
-
-`https://docs.google.com/spreadsheets/d/1D2jwkfc5rT-54elnimGGFnrEPcGaDaraJkSbO0gXZmg/edit`
-
-To enable automated writes:
-
-1. Create a Google Cloud service account with Sheets access.
-2. Share the workbook with the service-account email as Editor.
-3. Add its JSON credentials to the repository secret `GOOGLE_SERVICE_ACCOUNT_JSON`.
-4. Add `GOOGLE_SHEET_ID=1D2jwkfc5rT-54elnimGGFnrEPcGaDaraJkSbO0gXZmg` as a repository variable.
-
-## Optional repository secrets
-
-- `ALPHA_VANTAGE_API_KEY` — prefer Alpha Vantage for the requested tradeable SPY target.
-- `FRED_API_KEY` — enable ALFRED/FRED API initial-release macro observations.
-- `GOOGLE_SERVICE_ACCOUNT_JSON` — enable automated Google Sheet writes.
-
-SEC XBRL fundamentals, FINRA aggregate bond activity/sentiment, headline sentiment, issuer rating actions, and corporate-action breadth remain later adapters. They should not be enabled until data-source terms and timestamp integrity are reviewed, and they are never silently fabricated.
-
-## Local run
+Use Python 3.11 or 3.12 from the repository root.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
 python src/run_resilient.py
-python -m http.server 8000 --directory docs
+cp docs/index.html docs/app.js docs/styles.css preview/
+python -m http.server 8000 --directory preview
 ```
 
-Open `http://localhost:8000`.
+The model downloads current public data into `preview/data`. Open [the preview](http://localhost:8000) locally. Tables remain usable without the external Chart.js script. The test suite uses fixtures and needs no API credentials.
 
-## Repository and deployment
+## Automation and audit
 
-Repository: `https://github.com/rbarrios815/rfup-public-market-signal-lab`
-
-Dashboard: `https://rbarrios815.github.io/rfup-public-market-signal-lab/`
-
-The `main` branch is the canonical source. GitHub Pages should use **GitHub Actions** as its deployment source.
-
-## Backtest rules
-
-- A feature row known at close on day `t` predicts the close-to-close return for the next observed market session.
-- Every historical Ridge prediction is generated by a model trained only on rows before the prediction origin.
-- Entry/exit thresholds are calculated from prior predictions only.
-- Strategy results include configurable transaction costs.
-- The next live forecast date comes from the XNYS exchange calendar.
-- Current-history FRED data is never described as point-in-time; the dashboard displays revision risk unless initial-release observations are active for the macro features used by the model.
-- Ablation results are diagnostics, not a license to select a feature set on the same backtest and then call that selected result unbiased out-of-sample performance.
-
-## Tests
-
-```bash
-pytest -q
-```
-
-Regression coverage includes the 2026 Labor Day case: a September 4, 2026 origin advances to the September 8 NYSE session, not September 7.
-
-## Moltbook sentiment log
-
-`sentiment-log/` holds a day-by-day log of market-related sentiment on
-Moltbook (AI-agent social platform): ticker mention counts, sentiment camps,
-a −2..+2 mood score, data-quality grades, and next-day outcomes recorded for
-later evaluation. Each daily run finalizes yesterday's entry and provisionally
-captures today, so every date gets two passes. This is research observation
-only — no sentiment feature enters the model until the pre-registered
-evaluation gate in `sentiment-log/README.md` is met.
+* Main refreshes are scheduled on weekdays at 23:30 and 09:20 UTC. The second run can recover from a delayed feed. Local creation closes 15 minutes before the next regular open. A final pre-push guard rejects new forecasts within two minutes of the open. The first file wins on reruns. Review the Git commit time when auditing a lock.
+* A forecast in `docs/data/forward/YYYY-MM-DD.forecast.json` is followed by a separate outcome bearing the forecast digest. An origin price revision or change in provider leaves the outcome pending. Missed dates after the first lock are explicit. Missing observations are never backfilled as predictions. The workflows reject changes or deletions to older records. Repository administrators still control Git history. No external immutable storage is claimed.
+* Historical outputs in `docs/data` include predictions, baselines, simulated returns, ablations, the run summary and the dashboard payload. Pull requests validate changes without writing production data. Pages deploys only from successful main runs or approved main updates.
+* An independent read-only public-data collector runs at 11:10 and 22:10 UTC every day after deployment. It adds a Chicago morning or evening observation to `sentiment-log/observations`. It does not change the manual log or submit content to Moltbook.

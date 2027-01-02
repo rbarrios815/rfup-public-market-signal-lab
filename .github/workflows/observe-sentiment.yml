@@ -1,0 +1,33 @@
+name: Record independent Moltbook observations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 11,22 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: rfup-main-writes
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install 'requests>=2.31,<3' 'lxml>=5,<7'
+      - run: python src/capture_sentiment.py
+      - name: Commit new windows only
+        run: |
+          git add sentiment-log/observations
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --quiet --diff-filter=a -- sentiment-log/observations || exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: append independent sentiment observation"
+          git push origin HEAD:main
